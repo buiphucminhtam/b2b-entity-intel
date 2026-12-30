@@ -54,6 +54,7 @@ export async function runPipeline(input = {}, deps = {}) {
             totalRequested: 0,
             totalProcessed: 0,
             totalMatched: 0,
+            duplicatesSkipped: 0,
             charges: { 'entity-dossier': 0, 'deep-regulatory-check': 0 },
             results: [],
             stoppedEarly: false,
@@ -76,6 +77,8 @@ export async function runPipeline(input = {}, deps = {}) {
 
     const results = [];
     const charges = { 'entity-dossier': 0, 'deep-regulatory-check': 0 };
+    const seenResolved = new Set();
+    let duplicatesSkipped = 0;
     let stopEarly = false;
 
     const processOne = async (item) => {
@@ -153,6 +156,17 @@ export async function runPipeline(input = {}, deps = {}) {
             sourceErrors,
         });
 
+        const leiKey = dossier.identifiers?.lei ? `lei:${String(dossier.identifiers.lei).toUpperCase()}` : null;
+        const cikNorm = dossier.identifiers?.cik ? String(dossier.identifiers.cik).replace(/^0+/, '') : '';
+        const cikKey = cikNorm ? `cik:${cikNorm}` : null;
+        if ((leiKey && seenResolved.has(leiKey)) || (cikKey && seenResolved.has(cikKey))) {
+            duplicatesSkipped += 1;
+            log.info(`Skipping duplicate resolved entity for query="${item.query}" (${leiKey ?? cikKey}).`);
+            return;
+        }
+        if (leiKey) seenResolved.add(leiKey);
+        if (cikKey) seenResolved.add(cikKey);
+
         await onResult(dossier);
         results.push(dossier);
 
@@ -175,7 +189,8 @@ export async function runPipeline(input = {}, deps = {}) {
         }
     };
 
-    const workerCount = Math.max(1, Math.min(concurrency, queue.length || 1));
+    const hasMixedQueryTypes = new Set(queue.map((x) => x.queryType)).size > 1;
+    const workerCount = hasMixedQueryTypes ? 1 : Math.max(1, Math.min(concurrency, queue.length || 1));
     let cursor = 0;
     const workers = Array.from({ length: workerCount }, async () => {
         while (cursor < queue.length && !stopEarly) {
@@ -189,6 +204,7 @@ export async function runPipeline(input = {}, deps = {}) {
         totalRequested: fullQueue.length,
         totalProcessed: results.length,
         totalMatched: results.filter((r) => r.matched).length,
+        duplicatesSkipped,
         charges,
         results,
         stoppedEarly: stopEarly,

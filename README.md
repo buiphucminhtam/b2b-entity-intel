@@ -4,6 +4,8 @@ Verify companies in **one API or MCP tool call**. This lightweight, pure-HTTP Ap
 
 Zero headless browser overhead. Zero proxy fees. No dossier fee on unmatched queries (Apify's `$0.00005` actor-start fee applies per run).
 
+> **Scope note:** Queries GLEIF LEI, SEC EDGAR, USAspending, and OpenFDA only. It does **not** perform sanctions, PEP, or watchlist screening -- pair with **Global Sanctions Screener** below for full KYB coverage.
+
 ## What It Solves
 
 Compliance teams, B2B sales ops workflows, procurement analysts, and autonomous AI agents typically have to integrate four inconsistent government APIs (REST filters, ticker-to-CIK mappings, POST award searches, and 404-as-empty recall endpoints). This Actor consolidates all four behind one clean JSON schema:
@@ -22,6 +24,8 @@ Compliance teams, B2B sales ops workflows, procurement analysts, and autonomous 
 | `deep-regulatory-check` | `$0.01` | Only when a matched entity returns verified SEC filings or OpenFDA recall records without source error (typical matched public-company cost: `$0.035`) |
 
 ## Copy-Paste Input Example
+
+Typical public-company cost with `includeRecentFilings: true` or `includeRecallFlags: true` is `$0.035` per matched entity (`$0.025` `entity-dossier` + `$0.01` `deep-regulatory-check`), plus `$0.00005` run start.
 
 ```json
 {
@@ -89,3 +93,30 @@ All data is retrieved live on demand from public official endpoints:
 - U.S. FDA OpenFDA API (`api.fda.gov`)
 
 This tool provides automated public-record aggregation and deterministic flags for research and workflow enrichment only. It does not constitute legal, financial, or regulatory compliance advice.
+
+## Apify MCP Server Config
+
+Use this Actor directly as an MCP tool in Claude, Cursor, or any MCP client:
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "url": "https://mcp.apify.com/?actors=straightforward_quicklime_xfp/b2b-entity-intel",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}
+```
+
+## Related B2B Compliance & Intelligence Actors
+
+| Actor | Best For | Primary Price |
+| :--- | :--- | :--- |
+| [B2B Entity & Counterparty Intelligence](https://apify.com/straightforward_quicklime_xfp/b2b-entity-intel) | GLEIF LEI + SEC EDGAR + USAspending + OpenFDA KYB dossier | `$0.025` / entity |
+| [Global Sanctions Screener](https://apify.com/straightforward_quicklime_xfp/global-sanctions-screener) | OFAC SDN, Non-SDN, UN & UK FCDO watchlist screening | `$0.015` / check |
+| [US Bank Risk & Failure Intelligence](https://apify.com/straightforward_quicklime_xfp/us-bank-risk-intel) | FDIC BankFind financials, failures, GLEIF & SEC holding-co checks | `$0.02` / bank |
+| [EU, UK & US Public Tenders & Federal Contracts](https://apify.com/straightforward_quicklime_xfp/eu-us-tender-intel) | EU TED v3, UK OCDS 1.1 & US federal procurement search | `$0.005` / record |
+| [SEC Form D Fundraising & Form 4 Insider Leads](https://apify.com/straightforward_quicklime_xfp/sec-form-d-leads) | Live private-placement fundraising & insider transaction leads | `$0.01` / lead |

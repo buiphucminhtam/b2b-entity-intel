@@ -32,6 +32,7 @@ await Actor.setValue('SUMMARY', {
     totalRequested: summary.totalRequested,
     totalProcessed: summary.totalProcessed,
     totalMatched: summary.totalMatched,
+    duplicatesSkipped: summary.duplicatesSkipped ?? 0,
     charges: summary.charges,
     stoppedEarly: summary.stoppedEarly,
     completedAt: new Date().toISOString(),

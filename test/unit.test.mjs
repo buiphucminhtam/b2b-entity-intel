@@ -199,3 +199,67 @@ test('runPipeline LEI-only query produces exactly one dossier and marks OpenFDA 
     assert.equal(summary.results[0].riskLevel, 'INCOMPLETE');
     assert.deepEqual(charges, [{ eventName: 'entity-dossier', count: 1 }]);
 });
+
+test('runPipeline deduplicates name, LEI, and CIK resolving to the same entity', async () => {
+    const mockFetch = async (url) => {
+        const u = String(url);
+        if (u.includes('api.gleif.org')) {
+            return {
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    data: [{
+                        id: 'HWUPKR0MPOU8FGXBT394',
+                        attributes: {
+                            entity: { legalName: { name: 'Apple Inc.' }, status: 'ACTIVE', jurisdiction: 'US-CA' },
+                            registration: { status: 'ISSUED' },
+                        },
+                    }],
+                }),
+            };
+        }
+        if (u.includes('company_tickers.json')) {
+            return {
+                ok: true,
+                status: 200,
+                json: async () => ({ 0: { cik_str: 320193, ticker: 'AAPL', title: 'Apple Inc.' } }),
+            };
+        }
+        if (u.includes('data.sec.gov/submissions/')) {
+            return {
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    cik: '0000320193',
+                    name: 'Apple Inc.',
+                    tickers: ['AAPL'],
+                    exchanges: ['Nasdaq'],
+                    filings: { recent: { form: [], filingDate: [], accessionNumber: [], primaryDocument: [] } },
+                }),
+            };
+        }
+        if (u.includes('api.usaspending.gov')) {
+            return { ok: true, status: 200, json: async () => ({ results: [] }) };
+        }
+        return { ok: false, status: 404, json: async () => null };
+    };
+    const charges = [];
+    const results = [];
+    const summary = await runPipeline(
+        {
+            entityNames: ['Apple Inc'],
+            leis: ['HWUPKR0MPOU8FGXBT394'],
+            ciks: ['0000320193'],
+            includeRecallFlags: false,
+        },
+        {
+            fetchImpl: mockFetch,
+            onResult: async (r) => results.push(r),
+            onCharge: async (eventName, count) => { charges.push({ eventName, count }); return { eventChargeLimitReached: false }; },
+        }
+    );
+    assert.equal(summary.totalProcessed, 1);
+    assert.equal(summary.duplicatesSkipped, 2);
+    assert.equal(results.length, 1);
+    assert.deepEqual(charges, [{ eventName: 'entity-dossier', count: 1 }]);
+});
