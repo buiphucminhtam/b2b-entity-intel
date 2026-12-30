@@ -1,0 +1,18 @@
+{
+  "name": "b2b-entity-intel",
+  "version": "1.0.0",
+  "description": "B2B Entity & Counterparty Intelligence Apify Actor fusing GLEIF LEI, SEC EDGAR, USAspending, and OpenFDA into scored KYB dossiers with official citations.",
+  "type": "module",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/unit.test.mjs",
+    "test:live": "node --test test/live.test.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "title": "B2B Entity & Counterparty Intelligence Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "entityNames": {
+      "title": "Company / Entity Names",
+      "type": "array",
+      "description": "List of legal or common company names to verify (e.g. \"Apple Inc\", \"Pfizer Inc\"). Deduplicated automatically.",
+      "editor": "stringList",
+      "prefill": [
+        "Apple Inc",
+        "Pfizer Inc"
+      ],
+      "default": [
+        "Apple Inc",
+        "Pfizer Inc"
+      ]
+    },
+    "leis": {
+      "title": "Optional LEI Codes",
+      "type": "array",
+      "description": "Optional 20-character Legal Entity Identifiers (GLEIF) to look up directly.",
+      "editor": "stringList",
+      "default": []
+    },
+    "ciks": {
+      "title": "Optional SEC CIKs",
+      "type": "array",
+      "description": "Optional SEC Central Index Keys (digits only, padded automatically to 10 digits).",
+      "editor": "stringList",
+      "default": []
+    },
+    "sources": {
+      "title": "Registries to Query",
+      "type": "array",
+      "description": "Select which official public registries to query.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "gleif",
+          "sec_edgar",
+          "usaspending",
+          "openfda"
+        ]
+      },
+      "default": [
+        "gleif",
+        "sec_edgar",
+        "usaspending",
+        "openfda"
+      ]
+    },
+    "maxMatchesPerSource": {
+      "title": "Max Matches Per Source",
+      "type": "integer",
+      "description": "Maximum candidate records returned from each registry per entity (1-10).",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 3
+    },
+    "includeRecentFilings": {
+      "title": "Include Recent SEC Filings",
+      "type": "boolean",
+      "description": "Include up to 5 latest SEC filing entries (form, date, accession URL).",
+      "default": true
+    },
+    "includeRecallFlags": {
+      "title": "Include OpenFDA Enforcement Flags",
+      "type": "boolean",
+      "description": "Check drug, device, and food recall enforcement actions from OpenFDA.",
+      "default": true
+    },
+    "maxEntities": {
+      "title": "Max Entities Per Run",
+      "type": "integer",
+      "description": "Safety cap on total entities processed in one run (free-plan runs cap at 5 entities).",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 25
+    }
+  }
+}

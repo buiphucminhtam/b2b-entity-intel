@@ -1,0 +1,21 @@
+{
+  "apify-actor-start": {
+    "eventTitle": "Actor Start",
+    "eventDescription": "Charged once per run start (minimum 1 event per GB of memory, default 0.25-0.5 GB).",
+    "isOneTimeEvent": true,
+    "eventPriceUsd": 0.00005
+  },
+  "entity-dossier": {
+    "eventTitle": "Verified Entity Dossier",
+    "eventDescription": "Charged once per entity that matches at least one official registry (GLEIF, SEC EDGAR, USAspending, or OpenFDA). Zero charge on unmatched or invalid queries.",
+    "isOneTimeEvent": false,
+    "isPrimaryEvent": true,
+    "eventPriceUsd": 0.025
+  },
+  "deep-regulatory-check": {
+    "eventTitle": "Deep Regulatory & Filings Check",
+    "eventDescription": "Charged when a matched entity also returns SEC recent filings or OpenFDA enforcement recall records.",
+    "isOneTimeEvent": false,
+    "eventPriceUsd": 0.01
+  }
+}

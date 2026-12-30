@@ -1,0 +1,66 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "query": { "type": "string" },
+      "queryType": { "type": "string" },
+      "matched": { "type": "boolean" },
+      "canonicalName": { "type": ["string", "null"] },
+      "identifiers": { "type": "object" },
+      "jurisdiction": { "type": ["string", "null"] },
+      "entityStatus": { "type": ["string", "null"] },
+      "riskLevel": { "type": "string" },
+      "riskScore": { "type": "integer" },
+      "completenessScore": { "type": "integer" },
+      "federalAwardTotalUsd": { "type": "number" },
+      "fdaEnforcementCount": { "type": "integer" },
+      "sourcesMatched": { "type": "array" },
+      "riskFlags": { "type": "array" },
+      "citations": { "type": "array" },
+      "fetchedAt": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Entity Dossiers Overview",
+      "transformation": {
+        "fields": [
+          "query",
+          "matched",
+          "canonicalName",
+          "identifiers.lei",
+          "identifiers.cik",
+          "jurisdiction",
+          "entityStatus",
+          "riskLevel",
+          "riskScore",
+          "completenessScore",
+          "federalAwardTotalUsd",
+          "fdaEnforcementCount",
+          "sourcesMatched",
+          "fetchedAt"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "query": { "label": "Query", "format": "text" },
+          "matched": { "label": "Matched", "format": "boolean" },
+          "canonicalName": { "label": "Legal Name", "format": "text" },
+          "identifiers.lei": { "label": "LEI", "format": "text" },
+          "identifiers.cik": { "label": "CIK", "format": "text" },
+          "jurisdiction": { "label": "Jurisdiction", "format": "text" },
+          "entityStatus": { "label": "Status", "format": "text" },
+          "riskLevel": { "label": "Risk Level", "format": "text" },
+          "riskScore": { "label": "Risk Score", "format": "number" },
+          "completenessScore": { "label": "Completeness", "format": "number" },
+          "federalAwardTotalUsd": { "label": "US Federal Awards ($)", "format": "number" },
+          "fdaEnforcementCount": { "label": "FDA Recalls", "format": "number" },
+          "sourcesMatched": { "label": "Sources Matched", "format": "array" },
+          "fetchedAt": { "label": "Fetched At", "format": "date" }
+        }
+      }
+    }
+  }
+}

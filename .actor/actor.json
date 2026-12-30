@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "b2b-entity-intel",
+  "title": "B2B Entity & Counterparty Intelligence (GLEIF + SEC + USAspending + FDA)",
+  "description": "Verify companies in one API or MCP call. Fuses official GLEIF LEI records, SEC EDGAR filings, USAspending federal contract awards, and OpenFDA enforcement recalls into one normalized KYB dossier with deterministic risk flags and official source citations.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "js-start"
+  },
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 512,
+  "usesStandbyMode": false,
+  "input": "./input_schema.json",
+  "output": "./dataset_schema.json",
+  "payPerEvent": "./pay_per_event.json",
+  "dockerfile": "../Dockerfile"
+}
