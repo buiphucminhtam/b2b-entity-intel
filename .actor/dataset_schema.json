@@ -1,6 +1,7 @@
 {
   "actorSpecification": 1,
   "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
       "query": { "type": "string" },
@@ -15,9 +16,9 @@
       "completenessScore": { "type": "integer" },
       "federalAwardTotalUsd": { "type": "number" },
       "fdaEnforcementCount": { "type": "integer" },
-      "sourcesMatched": { "type": "array" },
-      "riskFlags": { "type": "array" },
-      "citations": { "type": "array" },
+      "sourcesMatched": { "type": "array", "items": { "type": "string" } },
+      "riskFlags": { "type": "array", "items": { "type": "string" } },
+      "citations": { "type": "array", "items": { "type": "object" } },
       "fetchedAt": { "type": "string" }
     }
   },

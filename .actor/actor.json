@@ -11,7 +11,8 @@
   "maxMemoryMbytes": 512,
   "usesStandbyMode": false,
   "input": "./input_schema.json",
-  "output": "./dataset_schema.json",
-  "payPerEvent": "./pay_per_event.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
   "dockerfile": "../Dockerfile"
 }
