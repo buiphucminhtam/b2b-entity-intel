@@ -48,6 +48,17 @@ export async function runPipeline(input = {}, deps = {}) {
     const effectiveCap = isPayingUser ? requestedCap : Math.min(requestedCap, FREE_TIER_MAX_ENTITIES);
 
     const fullQueue = buildQueryQueue(input);
+    if (fullQueue.length === 0) {
+        log.info('No entityNames, leis, or ciks supplied. Exiting cleanly with zero dossier charges.');
+        return {
+            totalRequested: 0,
+            totalProcessed: 0,
+            totalMatched: 0,
+            charges: { 'entity-dossier': 0, 'deep-regulatory-check': 0 },
+            results: [],
+            stoppedEarly: false,
+        };
+    }
     const queue = fullQueue.slice(0, effectiveCap);
 
     if (!isPayingUser && fullQueue.length > effectiveCap) {
@@ -152,7 +163,9 @@ export async function runPipeline(input = {}, deps = {}) {
                 stopEarly = true;
                 return;
             }
-            if (dossier.signals.hasDeepRegulatoryData && (includeRecentFilings || includeRecallFlags)) {
+            const hasSecDeep = !sourceErrors.sec_edgar && (dossier.registries.secEdgar?.recentFilings?.length ?? 0) > 0;
+            const hasFdaDeep = !sourceErrors.openfda && (dossier.registries.openfda?.recentRecalls?.length ?? 0) > 0;
+            if ((hasSecDeep && includeRecentFilings) || (hasFdaDeep && includeRecallFlags)) {
                 const r2 = await onCharge('deep-regulatory-check', 1);
                 charges['deep-regulatory-check'] += 1;
                 if (r2?.eventChargeLimitReached) {

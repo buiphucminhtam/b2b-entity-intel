@@ -12,10 +12,7 @@
         "Apple Inc",
         "Pfizer Inc"
       ],
-      "default": [
-        "Apple Inc",
-        "Pfizer Inc"
-      ]
+      "default": []
     },
     "leis": {
       "title": "Optional LEI Codes",

@@ -43,9 +43,26 @@ export function buildEntityDossier({
         null;
 
     const entityStatus = gleif?.best?.status ?? (sec?.matched ? 'SEC_REPORTING' : null);
-    const federalAwardTotalUsd = usa?.matched ? usa.totalAwardAmountUsd : 0;
-    const fdaEnforcementCount = fda?.matched ? fda.totalEnforcements : 0;
-    const fdaClassICount = fda?.matched ? fda.classICount : 0;
+
+    const statusFor = (name, result) => {
+        if (sourceErrors[name]) return 'error';
+        if (!sourcesChecked.includes(name) || !result) return 'skipped';
+        return result.matched ? 'ok' : 'no_match';
+    };
+    const sourceStatus = {
+        gleif: statusFor('gleif', gleif),
+        sec_edgar: statusFor('sec_edgar', sec),
+        usaspending: statusFor('usaspending', usa),
+        openfda: statusFor('openfda', fda),
+    };
+
+    const federalAwardTotalUsd = sourceStatus.usaspending === 'ok'
+        ? usa.totalAwardAmountUsd
+        : (sourceStatus.usaspending === 'no_match' ? 0 : null);
+    const fdaEnforcementCount = sourceStatus.openfda === 'ok'
+        ? fda.totalEnforcements
+        : (sourceStatus.openfda === 'no_match' ? 0 : null);
+    const fdaClassICount = sourceStatus.openfda === 'ok' ? fda.classICount : 0;
 
     // Completeness score (0-100) reflecting authoritative identity verification
     let completenessScore = 0;
@@ -89,9 +106,15 @@ export function buildEntityDossier({
     riskScore = Math.min(100, riskScore);
 
     let riskLevel = 'LOW';
-    if (!matched) riskLevel = 'UNVERIFIED';
-    else if (riskScore >= 50) riskLevel = 'HIGH';
-    else if (riskScore >= 20) riskLevel = 'MEDIUM';
+    if (!matched) {
+        riskLevel = Object.keys(sourceErrors).length > 0 ? 'INCOMPLETE' : 'UNVERIFIED';
+    } else if (riskScore >= 50) {
+        riskLevel = 'HIGH';
+    } else if (riskScore >= 20) {
+        riskLevel = 'MEDIUM';
+    } else if (Object.keys(sourceErrors).length > 0) {
+        riskLevel = 'INCOMPLETE';
+    }
 
     const citations = [];
     if (gleif?.citationUrl) citations.push({ source: 'gleif', url: gleif.citationUrl });
@@ -118,6 +141,7 @@ export function buildEntityDossier({
         fdaEnforcementCount,
         sourcesChecked,
         sourcesMatched,
+        sourceStatus,
         sourceErrors,
         signals: {
             isPublicCompany: Boolean(sec?.matched && (sec?.best?.tickers?.length ?? 0) > 0),

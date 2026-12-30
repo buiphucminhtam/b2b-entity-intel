@@ -14,9 +14,12 @@
       "riskLevel": { "type": "string" },
       "riskScore": { "type": "integer" },
       "completenessScore": { "type": "integer" },
-      "federalAwardTotalUsd": { "type": "number" },
-      "fdaEnforcementCount": { "type": "integer" },
+      "federalAwardTotalUsd": { "type": ["number", "null"] },
+      "fdaEnforcementCount": { "type": ["integer", "null"] },
+      "sourcesChecked": { "type": "array", "items": { "type": "string" } },
       "sourcesMatched": { "type": "array", "items": { "type": "string" } },
+      "sourceStatus": { "type": "object" },
+      "sourceErrors": { "type": "object" },
       "riskFlags": { "type": "array", "items": { "type": "string" } },
       "citations": { "type": "array", "items": { "type": "object" } },
       "fetchedAt": { "type": "string" }
@@ -26,6 +29,9 @@
     "overview": {
       "title": "Entity Dossiers Overview",
       "transformation": {
+        "flatten": [
+          "identifiers"
+        ],
         "fields": [
           "query",
           "matched",

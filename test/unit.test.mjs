@@ -143,5 +143,59 @@ test('runPipeline survives partial source outage and charges matched dossier onc
     assert.equal(summary.totalMatched, 1);
     assert.equal(summary.results[0].identifiers.lei, 'HWUPKR0MPOU8FGXBT394');
     assert.ok(summary.results[0].sourceErrors.sec_edgar);
+    assert.equal(summary.results[0].sourceStatus.sec_edgar, 'error');
+    assert.equal(summary.results[0].riskLevel, 'INCOMPLETE');
+    assert.deepEqual(charges, [{ eventName: 'entity-dossier', count: 1 }]);
+});
+
+test('runPipeline exits with zero rows and zero charges on empty input', async () => {
+    const charges = [];
+    const summary = await runPipeline({}, {
+        fetchImpl: async () => { throw new Error('Should not fetch on empty input'); },
+        onCharge: async (eventName, count) => { charges.push({ eventName, count }); return { eventChargeLimitReached: false }; },
+    });
+    assert.equal(summary.totalRequested, 0);
+    assert.equal(summary.totalProcessed, 0);
+    assert.equal(charges.length, 0);
+});
+
+test('runPipeline LEI-only query produces exactly one dossier and marks OpenFDA outage null/INCOMPLETE', async () => {
+    const mockFetch = async (url) => {
+        const u = String(url);
+        if (u.includes('api.gleif.org')) {
+            return {
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    data: [{
+                        id: 'HWUPKR0MPOU8FGXBT394',
+                        attributes: {
+                            entity: { legalName: { name: 'Apple Inc.' }, status: 'ACTIVE', jurisdiction: 'US-CA' },
+                            registration: { status: 'ISSUED' },
+                        },
+                    }],
+                }),
+            };
+        }
+        if (u.includes('api.usaspending.gov')) {
+            return { ok: true, status: 200, json: async () => ({ results: [] }) };
+        }
+        if (u.includes('api.fda.gov')) {
+            return { ok: false, status: 500, text: async () => 'FDA Down' };
+        }
+        return { ok: false, status: 404, json: async () => null };
+    };
+    const charges = [];
+    const summary = await runPipeline(
+        { leis: ['HWUPKR0MPOU8FGXBT394'] },
+        {
+            fetchImpl: mockFetch,
+            onCharge: async (eventName, count) => { charges.push({ eventName, count }); return { eventChargeLimitReached: false }; },
+        }
+    );
+    assert.equal(summary.totalProcessed, 1);
+    assert.equal(summary.results[0].fdaEnforcementCount, null);
+    assert.equal(summary.results[0].sourceStatus.openfda, 'error');
+    assert.equal(summary.results[0].riskLevel, 'INCOMPLETE');
     assert.deepEqual(charges, [{ eventName: 'entity-dossier', count: 1 }]);
 });

@@ -2,7 +2,7 @@
 
 Verify companies in **one API or MCP tool call**. This lightweight, pure-HTTP Apify Actor fuses **four official public registries** into a single normalized KYB/due-diligence dossier with deterministic risk flags and verifiable source citations.
 
-Zero headless browser overhead. Zero proxy fees. Zero charge on unmatched queries.
+Zero headless browser overhead. Zero proxy fees. No dossier fee on unmatched queries (Apify's `$0.00005` actor-start fee applies per run).
 
 ## What It Solves
 
@@ -18,8 +18,8 @@ Compliance teams, B2B sales ops workflows, procurement analysts, and autonomous 
 | Event | Price (USD) | When Charged |
 | :--- | :--- | :--- |
 | `apify-actor-start` | `$0.00005` | Once per run start |
-| `entity-dossier` (Primary) | `$0.025` | Only when at least **1** official registry matches the entity (**$0** for not-found or invalid input) |
-| `deep-regulatory-check` | `$0.01` | Only when a matched entity returns SEC filings or OpenFDA recall records |
+| `entity-dossier` (Primary) | `$0.025` | Only when at least **1** official registry matches the entity (no dossier fee for not-found or invalid input) |
+| `deep-regulatory-check` | `$0.01` | Only when a matched entity returns verified SEC filings or OpenFDA recall records without source error (typical matched public-company cost: `$0.035`) |
 
 ## Copy-Paste Input Example
 

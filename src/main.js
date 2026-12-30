@@ -3,12 +3,7 @@ import { runPipeline } from './pipeline.js';
 
 await Actor.init();
 
-const input = (await Actor.getInput()) ?? {
-    entityNames: ['Apple Inc', 'Pfizer Inc'],
-    sources: ['gleif', 'sec_edgar', 'usaspending', 'openfda'],
-    includeRecentFilings: true,
-    includeRecallFlags: true,
-};
+const input = (await Actor.getInput()) ?? {};
 
 const isPayingEnv = process.env.APIFY_USER_IS_PAYING;
 const isPayingUser = isPayingEnv === undefined ? true : isPayingEnv !== '0';
